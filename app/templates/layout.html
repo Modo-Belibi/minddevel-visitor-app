@@ -1,0 +1,116 @@
+<!-- app/templates/layout.html -->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title or 'MINDDEVEL' }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style-dark.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style-light.css') }}" id="light-theme-link" disabled>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/custom-styles.css'     ) }}">
+</head>
+<body>
+    <header>
+        <div class="logo">MINDDEVEL</div>
+        <nav>
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('index') }}">{{ _('Tableau de Bord') }}</a>
+                <!-- NOUVEAU LIEN VISIBLE PAR TOUS LES UTILISATEURS CONNECTÉS -->
+                <a href="{{ url_for('pending_visits') }}">{{ _('Visiteurs en Attente') }}</a>
+                <a href="{{ url_for('add_visitor') }}">{{ _('Ajouter une visite') }}</a>
+                <a href="{{ url_for('history') }}">{{ _('Historique') }}</a>
+                <a href="{{ url_for('statistics') }}">{{ _('Statistiques') }}</a>
+                {% if current_user.is_admin() %}
+                    <a href="{{ url_for('users') }}">{{ _('Utilisateurs') }}</a>
+                    <!-- LIGNE SUPPRIMÉE CI-DESSOUS -->
+                    <!-- <a href="{{ url_for('manage_departments') }}">{{ _('Service') }}</a> -->
+                    <a href="{{ url_for('manage_badges') }}">{{ _('Gestion Badges') }}</a>
+                    <a href="{{ url_for('logs') }}">{{ _('Journal') }}</a>
+                {% endif %}
+            {% endif %}
+        </nav>
+        
+        {% if current_user.is_authenticated %}
+        <div class="user-actions">
+            <a href="{{ url_for('profile') }}" class="username-link">
+                <span class="username">{{ _('Bienvenue,') }} {{ current_user.username }}</span>
+            </a>
+            <a href="{{ url_for('logout') }}" class="btn-logout">{{ _('Déconnexion') }}</a>
+            <button id="theme-toggle-btn" class="btn-theme">{{ _('Thème Clair') }}</button>
+            <div class="lang-selector">
+                <a href="{{ url_for('set_language', language='fr') }}" class="{{ 'active' if session.get('language', 'fr') == 'fr' }}">FR</a>
+                <span>|</span>
+                <a href="{{ url_for('set_language', language='en') }}" class="{{ 'active' if session.get('language', 'fr') == 'en' }}">EN</a>
+            </div>
+        </div>
+        {% endif %}
+    </header>
+
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <script>
+                        // Utilise la fonction showToast si elle existe, sinon alert
+                        if (typeof showToast === 'function') {
+                            showToast("{{ message }}", "{{ category }}");
+                        } else {
+                            alert("{{ message }}");
+                        }
+                    </script>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- MODALE D'ALERTE POUR LES VISITEURS EN RETARD -->
+    <div id="overdue-alert-modal" class="alert-modal">
+        <div class="alert-modal-content">
+            <span id="close-alert-modal" class="alert-modal-close">&times;</span>
+            <h2>{{ _('ALERTE : Fin de service') }}</h2>
+            <p>{{ _('Les visiteurs suivants sont toujours présents dans les locaux après 15h30 :') }}</p>
+            <ul id="overdue-visitors-list">
+                <!-- La liste des visiteurs sera insérée ici par JavaScript -->
+            </ul>
+        </div>
+    </div>
+
+    <!-- Éléments audio pour les alertes sonores -->
+    <audio id="overdue-alert-sound" src="{{ url_for('static', filename='audio/bell.mp3') }}" preload="auto"></audio>
+    <!-- NOUVEAU SON POUR LA NOTIFICATION D'UN NOUVEAU VISITEUR -->
+    <audio id="new-visitor-sound" src="{{ url_for('static', filename='audio/notification.mp3') }}" preload="auto"></audio>
+
+    <footer>
+        &copy; 2025 - {{ _('Ministère de la Décentralisation et du Développement Local') }}
+    </footer>
+
+    <div id="toast-container"></div>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('show');
+            }, 100);
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => {
+                    if (toast.parentNode === container) {
+                        container.removeChild(toast);
+                    }
+                }, 500);
+            }, 5000);
+        }
+    </script>
+
+    {% block scripts %}{% endblock %}
+
+</body>
+</html>

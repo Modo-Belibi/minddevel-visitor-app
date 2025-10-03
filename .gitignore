@@ -1,0 +1,29 @@
+# Environnement virtuel Python
+venv/
+.venv/
+env/
+.env
+
+# Fichiers de cache Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Fichiers de configuration d'éditeurs
+.vscode/
+.idea/
+
+# Fichiers générés par le système d'exploitation
+.DS_Store
+Thumbs.db
+
+# Fichiers de base de données SQLite (si vous en utilisiez)
+*.sqlite3
+*.db
+
+# Fichiers de logs
+*.log
+
+# Fichiers d'instance Flask
+instance/

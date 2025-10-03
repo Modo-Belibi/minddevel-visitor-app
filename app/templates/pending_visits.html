@@ -1,0 +1,35 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h1>{{ _('Visiteurs en Attente') }}</h1>
+    <p>{{ _('Cette page se met à jour automatiquement.') }}</p>
+</div>
+
+<!-- AJOUT IMPORTANT : Champ caché pour stocker le token CSRF -->
+<input type="hidden" id="csrf-token-value" value="{{ csrf_token }}">
+
+<div class="table-container">
+    <table class="styled-table">
+        <thead>
+            <tr>
+                <th>{{ _('Nom du Visiteur') }}</th>
+                <th>{{ _('Service Demandé') }}</th>
+                <th>{{ _('Heure d\'Arrivée') }}</th>
+                <th class="action-column">{{ _('Action') }}</th>
+            </tr>
+        </thead>
+        <tbody id="pending-visits-tbody">
+            <!-- Le contenu sera injecté ici par JavaScript -->
+            <tr id="loading-row">
+                <td colspan="4" class="text-center">{{ _('Chargement des données en cours...') }}</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<!-- Le JavaScript dans main.js s'occupera de tout -->
+{% endblock %}

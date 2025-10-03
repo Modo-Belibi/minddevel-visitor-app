@@ -1,0 +1,75 @@
+<!-- app/templates/logs.html -->
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>{{ _('Journal d\'Audit') }}</h1>
+    <div class="search-form">
+        <form method="GET" action="{{ url_for('logs') }}">
+            <input type="text" name="search_query" placeholder="{{ _('Rechercher par utilisateur ou action...') }}" value="{{ request.args.get('search_query', '') }}">
+            <button type="submit" class="btn-search">{{ _('Rechercher') }}</button>
+        </form>
+    </div>
+</div>
+
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>{{ _('Date et Heure') }}</th>
+                <th>{{ _('Utilisateur') }}</th>
+                <th>{{ _('Action') }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if logs %}
+                {% for log in logs %}
+                <tr>
+                    <td>{{ log.timestamp.strftime('%d/%m/%Y %H:%M:%S') }}</td>
+                    <td>{{ log.username }}</td>
+                    <td>{{ log.action }}</td>
+                </tr>
+                {% endfor %}
+            {% else %}
+            <tr>
+                <td colspan="3" style="text-align: center;">{{ _('Aucune entrée dans le journal.') }}</td>
+            </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Section de Pagination -->
+<div class="pagination-container">
+    {% if pagination and pagination.pages > 1 %}
+    <div class="pagination">
+        <!-- Lien vers la première page -->
+        {% if pagination.has_prev %}
+            <a href="{{ url_for('logs', page=1, search_query=request.args.get('search_query', '')) }}" class="page-arrow">&laquo;</a>
+        {% else %}
+            <span class="page-arrow disabled">&laquo;</span>
+        {% endif %}
+
+        <!-- Liens vers les pages numérotées -->
+        {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+            {% if page_num %}
+                {% if pagination.page == page_num %}
+                    <a href="#" class="page-number active">{{ page_num }}</a>
+                {% else %}
+                    <a href="{{ url_for('logs', page=page_num, search_query=request.args.get('search_query', '')) }}" class="page-number">{{ page_num }}</a>
+                {% endif %}
+            {% else %}
+                <span class="page-dots">...</span>
+            {% endif %}
+        {% endfor %}
+
+        <!-- Lien vers la dernière page -->
+        {% if pagination.has_next %}
+            <a href="{{ url_for('logs', page=pagination.pages, search_query=request.args.get('search_query', '')) }}" class="page-arrow">&raquo;</a>
+        {% else %}
+            <span class="page-arrow disabled">&raquo;</span>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,154 @@
+<!-- app/templates/statistics.html -->
+
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>{{ _('Statistiques') }}</h1>
+</div>
+
+<!-- LIGNE 1 : Les quatre cartes statistiques -->
+<div class="stats-cards-row">
+    <div class="card large-card">
+        <h3>{{ _('Service le plus visité') }}</h3>
+        <p class="count-small">{{ most_visited_dept }}</p>
+        <p class="disponibles">({{ most_visited_count }} {{ _('visites') }})</p>
+    </div>
+    <div class="card">
+        <h3>{{ _('Type Invité') }}</h3>
+        <p class="count">{{ type_data[type_labels.index('Invité')] if 'Invité' in type_labels else 0 }}</p>
+        <p class="disponibles">{{ _('visites') }}</p>
+    </div>
+    <div class="card">
+        <h3>{{ _('Type Visiteur') }}</h3>
+        <p class="count">{{ type_data[type_labels.index('Visiteur')] if 'Visiteur' in type_labels else 0 }}</p>
+        <p class="disponibles">{{ _('visites') }}</p>
+    </div>
+    <div class="card">
+        <h3>{{ _('Type Employé hors service') }}</h3>
+        <p class="count">{{ type_data[type_labels.index('Employé hors service')] if 'Employé hors service' in type_labels else 0 }}</p>
+        <p class="disponibles">{{ _('visites') }}</p>
+    </div>
+</div>
+
+<!-- LIGNE 2 : Le graphique circulaire et le graphique à barres, côte à côte -->
+<div class="charts-row">
+    <div class="chart-card">
+        <canvas id="visitsByTypeChart"></canvas>
+    </div>
+    <div class="chart-card">
+        <canvas id="visitsByHourChart"></canvas>
+    </div>
+</div>
+
+<!-- LIGNE 3 : Le graphique en ligne, seul et en pleine largeur -->
+<div class="charts-row full-width-chart">
+    <div class="chart-card">
+        <canvas id="visitsLast7DaysChart"></canvas>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- On charge la bibliothèque Chart.js depuis vos fichiers locaux -->
+<script src="{{ url_for('static', filename='js/chart.umd.min.js') }}"></script>
+
+<!-- Le reste du script qui dessine les graphiques -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // Données passées depuis Flask
+    const typeLabels = {{ type_labels|tojson }};
+    const typeData = {{ type_data|tojson }};
+    const dailyLabels = {{ daily_labels|tojson }};
+    const dailyData = {{ daily_data|tojson }};
+    const hourlyLabels = {{ hourly_labels|tojson }};
+    const hourlyData = {{ hourly_data|tojson }};
+
+    // === CORRECTION APPLIQUÉE ICI ===
+    // On construit l'objet des titres directement en JavaScript
+    // en utilisant la fonction de traduction _() fournie par le backend.
+    const chartTitles = {
+        visits_by_type: "{{ _('Visites par Type') }}",
+        visits_by_hour: "{{ _('Visites par Heure') }}",
+        visits_last_7_days: "{{ _('Visites des 7 Derniers Jours') }}"
+    };
+
+    // Graphique 1: Visites par Type (circulaire)
+    new Chart(document.getElementById('visitsByTypeChart'), {
+        type: 'doughnut',
+        data: {
+            labels: typeLabels,
+            datasets: [{
+                data: typeData,
+                backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0'],
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'top' },
+                title: {
+                    display: true,
+                    text: chartTitles.visits_by_type
+                }
+            }
+        }
+    });
+
+    // Graphique 2: Visites par Heure (barres)
+    new Chart(document.getElementById('visitsByHourChart'), {
+        type: 'bar',
+        data: {
+            labels: hourlyLabels,
+            datasets: [{
+                label: chartTitles.visits_by_hour,
+                data: hourlyData,
+                backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                borderColor: 'rgba(54, 162, 235, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            scales: { y: { beginAtZero: true } },
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                title: {
+                    display: true,
+                    text: chartTitles.visits_by_hour
+                }
+            }
+        }
+    });
+
+    // Graphique 3: Visites des 7 derniers jours (ligne)
+    new Chart(document.getElementById('visitsLast7DaysChart'), {
+        type: 'line',
+        data: {
+            labels: dailyLabels,
+            datasets: [{
+                label: chartTitles.visits_last_7_days,
+                data: dailyData,
+                fill: true,
+                borderColor: 'rgb(255, 99, 132)',
+                backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                tension: 0.1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                title: {
+                    display: true,
+                    text: chartTitles.visits_last_7_days
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

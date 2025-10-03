@@ -1,0 +1,77 @@
+<!-- app/templates/profile.html -->
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="form-container" style="max-width: 600px;">
+    
+    <h2>{{ _('Mon Profil') }}</h2>
+
+    <!-- Section des informations du compte -->
+    <div class="profile-info">
+        <div class="form-group">
+            <label>{{ _('Nom d\'utilisateur') }}</label>
+            <p class="profile-data">{{ current_user.username }}</p>
+        </div>
+        <div class="form-group">
+            <label>{{ _('Rôle') }}</label>
+            <p class="profile-data">{{ _(current_user.role) }}</p>
+        </div>
+    </div>
+
+    <hr style="border-color: var(--border-color); margin: 2rem 0;">
+
+    <!-- Section pour changer le mot de passe -->
+    <h3>{{ _('Changer le mot de passe') }}</h3>
+    <form method="POST" action="{{ url_for('profile') }}" novalidate>
+        {{ form.hidden_tag() }}
+        
+        <div class="form-group">
+            {{ form.current_password.label(class="form-label") }}
+            {{ form.current_password() }}
+            {% for error in form.current_password.errors %}
+                <span class="error-message">{{ _(error) }}</span>
+            {% endfor %}
+        </div>
+        
+        <div class="form-group">
+            {{ form.new_password.label(class="form-label") }}
+            {{ form.new_password() }}
+            {% for error in form.new_password.errors %}
+                <span class="error-message">{{ _(error) }}</span>
+            {% endfor %}
+        </div>
+
+        <div class="form-group">
+            {{ form.new_password2.label(class="form-label") }}
+            {{ form.new_password2() }}
+            {% for error in form.new_password2.errors %}
+                <span class="error-message">{{ _(error) }}</span>
+            {% endfor %}
+        </div>
+
+        <div class="form-group">
+            {{ form.submit(class="btn-submit") }}
+        </div>
+    </form>
+</div>
+
+<!-- Styles spécifiques pour cette page -->
+<style>
+    .profile-info .form-group {
+        margin-bottom: 1rem;
+    }
+    .profile-data {
+        background-color: var(--primary-bg-color);
+        padding: 0.75rem;
+        border-radius: 5px;
+        border: 1px solid var(--border-color);
+        margin: 0;
+    }
+    .error-message {
+        color: var(--error-color);
+        font-size: 0.9em;
+        display: block;
+        margin-top: 0.5rem;
+    }
+</style>
+{% endblock %}

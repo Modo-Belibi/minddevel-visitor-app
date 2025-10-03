@@ -1,0 +1,168 @@
+<!-- app/templates/index.html -->
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>{{ _('Tableau de Bord') }}</h1>
+    <div class="search-form">
+        <form method="GET" action="{{ url_for('index') }}">
+            <input type="text" name="search" placeholder="{{ _('Rechercher par nom...') }}" value="{{ request.args.get('search', '') }}">
+            <button type="submit" class="btn-search">{{ _('Rechercher') }}</button>
+        </form>
+    </div>
+</div>
+
+<div class="stats-cards">
+    <div class="card">
+        <h3>{{ _('Invité') }}</h3>
+        <div class="count">{{ badge_counts['Invité'] }} / {{ total_badges['Invité'] }}</div>
+        <div class="disponibles">{{ _('disponibles') }}</div>
+    </div>
+    <div class="card">
+        <h3>{{ _('Visiteur') }}</h3>
+        <div class="count">{{ badge_counts['Visiteur'] }} / {{ total_badges['Visiteur'] }}</div>
+        <div class="disponibles">{{ _('disponibles') }}</div>
+    </div>
+    <div class="card">
+        <h3>{{ _('Employé hors service') }}</h3>
+        <div class="count">{{ badge_counts['Employé hors service'] }} / {{ total_badges['Employé hors service'] }}</div>
+        <div class="disponibles">{{ _('disponibles') }}</div>
+    </div>
+</div>
+
+<div class="table-container">
+    <div class="table-actions">
+        <a href="{{ url_for('export_pdf') }}" class="btn-export">{{ _('Exporter en PDF') }}</a>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>{{ _('Nom du Visiteur') }}</th>
+                <th>{{ _('Type') }}</th>
+                <th>{{ _('Badge') }}</th>
+                <th>{{ _('Service/Département') }}</th>
+                <th>{{ _('Heure d\'entrée') }}</th>
+                <th>{{ _('Téléphone') }}</th>
+                <th>{{ _('Statut') }}</th>
+                <th>{{ _('Actions') }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if visits %}
+                {% for visit in visits %}
+                <tr id="visit-row-{{ visit.id }}">
+                    <td>{{ visit.first_name }} {{ visit.last_name }}</td>
+                    <td>{{ _(visit.visitor_type) }}</td>
+                    <td>{{ visit.badge_number }}</td>
+                    <td>{{ visit.department }}</td>
+                    <td>{{ visit.entry_time.strftime('%d/%m/%Y %H:%M') }}</td>
+                    <td>{{ visit.phone }}</td>
+                    <td><span class="status-badge status-entree">{{ _('Entré') }}</span></td>
+                    <td>
+                        <!-- Le formulaire n'a plus besoin d'être un formulaire, un simple bouton suffit -->
+                        <button class="btn-action btn-checkout" data-action-url="{{ url_for('checkout_visitor', visit_id=visit.id) }}">{{ _('Sortie') }}</button>
+                    </td>
+                </tr>
+                {% endfor %}
+            {% else %}
+            <tr>
+                <td colspan="8" style="text-align: center;">{{ _('Aucune visite en cours à afficher.') }}</td>
+            </tr>
+            {% endif %}
+        </tbody>
+    </table>
+
+    <!-- Contrôles de pagination -->
+    {% if pagination and pagination.pages > 1 %}
+    <div class="pagination">
+        {% if pagination.has_prev %}
+            <a href="{{ url_for('index', page=pagination.prev_num, search=request.args.get('search', '')) }}" class="page-arrow">&laquo;</a>
+        {% else %}
+            <span class="page-arrow disabled">&laquo;</span>
+        {% endif %}
+        {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+            {% if page_num %}
+                {% if pagination.page == page_num %}
+                    <a href="#" class="page-num active">{{ page_num }}</a>
+                {% else %}
+                    <a href="{{ url_for('index', page=page_num, search=request.args.get('search', '')) }}" class="page-num">{{ page_num }}</a>
+                {% endif %}
+            {% else %}
+                <span class="page-dots">...</span>
+            {% endif %}
+        {% endfor %}
+        {% if pagination.has_next %}
+            <a href="{{ url_for('index', page=pagination.next_num, search=request.args.get('search', '')) }}" class="page-arrow">&raquo;</a>
+        {% else %}
+            <span class="page-arrow disabled">&raquo;</span>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // On récupère le token CSRF que l'on a passé à la route index
+    const csrfToken = "{{ csrf_token }}"; 
+    const checkoutButtons = document.querySelectorAll('.btn-checkout');
+
+    checkoutButtons.forEach(button => {
+        button.addEventListener('click', function(event) {
+            event.preventDefault();
+
+            const checkoutUrl = this.dataset.actionUrl;
+            const row = this.closest('tr');
+
+            // On envoie la requête avec le token CSRF dans les en-têtes
+            fetch(checkoutUrl, {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken': csrfToken  // <-- AJOUT IMPORTANT
+                }
+            })
+            .then(response => {
+                // On vérifie si la réponse est OK avant de la traiter comme du JSON
+                if (!response.ok) {
+                    // Si la réponse est une erreur (ex: 400, 500), on la propage
+                    return response.json().then(err => { throw new Error(err.message || 'Erreur serveur') });
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    // On utilise la fonction showToast qui est dans layout.html
+                    showToast(data.message, 'success');
+                    
+                    // Animation de disparition et suppression de la ligne
+                    row.style.transition = 'opacity 0.5s ease';
+                    row.style.opacity = '0';
+                    setTimeout(() => {
+                        row.remove();
+                        // Optionnel : recharger la page pour mettre à jour les compteurs de badges
+                        window.location.reload();
+                    }, 500);
+                } else {
+                    // On affiche l'erreur avec showToast
+                    showToast('Erreur: ' + data.message, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Erreur lors de la requête de sortie:', error);
+                // On affiche l'erreur de communication avec showToast
+                showToast('Une erreur de communication est survenue.', 'error');
+            });
+        });
+    });
+});
+</script>
+<style>
+    tr.fade-out {
+        opacity: 0;
+        transition: opacity 0.5s ease-out;
+    }
+</style>
+{% endblock %}

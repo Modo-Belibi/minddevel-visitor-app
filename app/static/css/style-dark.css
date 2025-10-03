@@ -1,0 +1,386 @@
+/* app/static/css/style-dark.css */
+
+:root {
+    --primary-bg-color: #1a202c;
+    --secondary-bg-color: #2d3748;
+    --primary-text-color: #e2e8f0;
+    --secondary-text-color: #a0aec0;
+    --primary-accent-color: #f56565; /* Rouge pour les accents principaux */
+    --secondary-accent-color: #4a5568; /* Gris pour les fonds de boutons */
+    --border-color: #4a5568;
+    --success-color: #48bb78;
+    --info-color: #36A2EB; /* Bleu pour les boutons "Modifier" */
+    --error-color: #f56565;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--primary-bg-color);
+    color: var(--primary-text-color);
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.container {
+    width: 90%;
+    max-width: 1400px;
+    margin: 2rem auto;
+    flex-grow: 1;
+}
+
+header {
+    background-color: var(--secondary-bg-color);
+    padding: 1rem 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.logo {
+    font-size: 1.5em;
+    font-weight: bold;
+    color: var(--primary-text-color);
+}
+
+nav {
+    flex-grow: 1;
+    display: flex;
+    align-items: center;
+}
+
+nav a {
+    color: var(--secondary-text-color);
+    text-decoration: none;
+    margin: 0 1rem;
+    padding: 0.5rem 0;
+    transition: color 0.3s;
+    white-space: nowrap;
+}
+
+nav a:hover, nav a.active {
+    color: var(--primary-text-color);
+}
+
+.user-actions {
+    display: flex;
+    align-items: center;
+}
+
+.user-actions .username {
+    margin-right: 1rem;
+    color: var(--secondary-text-color);
+}
+
+.btn-logout {
+    background-color: var(--primary-accent-color);
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 5px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    margin-right: 1rem;
+}
+
+.btn-theme {
+    background-color: var(--secondary-bg-color);
+    color: var(--primary-text-color);
+    padding: 0.5rem 1rem;
+    border-radius: 5px;
+    border: 1px solid var(--border-color);
+    cursor: pointer;
+    margin-right: 1rem;
+}
+
+.lang-selector {
+    display: flex;
+    align-items: center;
+}
+.lang-selector a {
+    color: var(--secondary-text-color);
+    text-decoration: none;
+    padding: 0 0.5rem;
+}
+.lang-selector a.active {
+    color: var(--primary-text-color);
+    font-weight: bold;
+}
+.lang-selector span {
+    color: var(--border-color);
+    margin: 0 0.25rem;
+}
+
+/* --- Styles généraux pour les sections --- */
+.dashboard-header, .history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+}
+
+h1, h2 {
+    color: var(--primary-text-color);
+    font-weight: 500;
+}
+
+/* --- Styles pour le Tableau de Bord --- */
+.stats-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+.card {
+    background-color: var(--secondary-bg-color);
+    padding: 1.5rem;
+    border-radius: 8px;
+}
+.card h3 {
+    margin-top: 0;
+    color: var(--secondary-text-color);
+    font-weight: normal;
+}
+.card .count {
+    font-size: 2em;
+    font-weight: bold;
+}
+.card .disponibles {
+    color: var(--secondary-text-color);
+    font-size: 0.9em;
+}
+
+/* --- Styles pour les Tableaux --- */
+.table-container {
+    background-color: var(--secondary-bg-color);
+    padding: 1.5rem;
+    border-radius: 8px;
+    overflow-x: auto;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+th, td {
+    padding: 1rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border-color);
+    white-space: nowrap;
+}
+thead {
+    color: var(--secondary-text-color);
+    font-weight: normal;
+    text-transform: uppercase;
+    font-size: 0.85em;
+}
+tbody tr:hover {
+    background-color: #3c4a60; /* Léger surlignage au survol */
+}
+.status {
+    padding: 0.3rem 0.6rem;
+    border-radius: 15px;
+    font-size: 0.8em;
+    color: white;
+}
+.status-entered { background-color: var(--success-color); }
+.status-exited { background-color: var(--primary-accent-color); }
+
+/* --- Styles pour les Formulaires --- */
+.form-container {
+    background-color: var(--secondary-bg-color);
+    padding: 2rem;
+    border-radius: 8px;
+    max-width: 700px;
+    margin: 2rem auto;
+}
+.form-group {
+    margin-bottom: 1.5rem;
+}
+.form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: var(--secondary-text-color);
+}
+.form-group input[type="text"],
+.form-group input[type="password"],
+.form-group input[type="date"],
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 0.75rem;
+    background-color: var(--primary-bg-color);
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+    color: var(--primary-text-color);
+    box-sizing: border-box;
+}
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: var(--info-color);
+}
+
+/* --- Styles pour les Boutons --- */
+.btn, .btn-action, .btn-submit, .btn-search, .btn-export, .btn-delete {
+    padding: 0.6rem 1.2rem;
+    border: none;
+    border-radius: 5px;
+    color: white;
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 0.9em;
+    display: inline-block;
+}
+.btn-search { background-color: var(--primary-accent-color); }
+.btn-export { background-color: transparent; border: 1px solid var(--border-color); }
+.btn-checkout { background-color: var(--secondary-accent-color); }
+.btn-submit { background-color: var(--primary-accent-color); }
+.btn-action { background-color: var(--info-color); } /* Bleu pour Modifier */
+.btn-delete { background-color: var(--primary-accent-color); } /* Rouge pour Supprimer */
+
+/* --- Styles pour la page Historique --- */
+.history-filters {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+.history-filters input {
+    background-color: var(--secondary-bg-color);
+    border: 1px solid var(--border-color);
+    color: var(--primary-text-color);
+    padding: 0.5rem;
+    border-radius: 5px;
+}
+
+/* --- Styles pour la page Utilisateurs et Services --- */
+.users-container, .departments-container {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 2rem;
+}
+.users-table-container, .departments-table-container {
+    background-color: var(--secondary-bg-color);
+    padding: 1.5rem;
+    border-radius: 8px;
+}
+
+/* --- Styles pour les Statistiques --- */
+.stats-cards-row {
+    display: grid;
+    grid-template-columns: 2fr repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+.charts-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+.charts-row.full-width-chart {
+    grid-template-columns: 1fr;
+}
+.chart-card {
+    background-color: var(--secondary-bg-color);
+    padding: 1.5rem;
+    border-radius: 8px;
+    height: 400px;
+}
+
+/* --- Styles pour la Pagination --- */
+.pagination {
+    text-align: center;
+    margin-top: 2rem;
+}
+.pagination a, .pagination span {
+    color: var(--primary-text-color);
+    padding: 0.5rem 1rem;
+    text-decoration: none;
+    border: 1px solid var(--border-color);
+    margin: 0 0.25rem;
+    border-radius: 5px;
+}
+.pagination a:hover {
+    background-color: var(--primary-accent-color);
+    border-color: var(--primary-accent-color);
+}
+.pagination .current {
+    background-color: var(--primary-accent-color);
+    border-color: var(--primary-accent-color);
+    font-weight: bold;
+}
+.pagination .disabled {
+    color: var(--secondary-accent-color);
+    border-color: var(--secondary-accent-color);
+    cursor: not-allowed;
+}
+
+/* --- Styles pour les Notifications (Toast et autres) --- */
+.error-message {
+    color: var(--error-color);
+    font-size: 0.9em;
+    display: block;
+    margin-top: 0.5rem;
+}
+#toast-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 2000;
+}
+.toast {
+    background-color: var(--success-color);
+    color: white;
+    padding: 1rem 1.5rem;
+    border-radius: 5px;
+    margin-bottom: 1rem;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    opacity: 0;
+    transform: translateX(100%);
+    transition: all 0.5s ease;
+}
+.toast.toast-error { background-color: var(--error-color); }
+.toast.show {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+/* --- Styles pour les Modales --- */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0; top: 0;
+    width: 100%; height: 100%;
+    background-color: rgba(0,0,0,0.6);
+}
+.modal-content {
+    background-color: var(--secondary-bg-color);
+    margin: 15% auto;
+    padding: 2rem;
+    border-radius: 8px;
+    width: 80%;
+    max-width: 500px;
+    position: relative;
+}
+.modal-close {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+footer {
+    text-align: center;
+    padding: 1.5rem;
+    margin-top: 2rem;
+    background-color: var(--secondary-bg-color);
+    color: var(--secondary-text-color);
+    font-size: 0.9em;
+}

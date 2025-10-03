@@ -1,0 +1,154 @@
+<!-- app/templates/users.html -->
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>{{ _('Gérer les Utilisateurs') }}</h1>
+</div>
+<div class="users-container">
+    <!-- Formulaire d'ajout -->
+    <div class="form-container">
+        <h2>{{ _('Ajouter un Nouvel Utilisateur') }}</h2>
+        <form method="POST" action="{{ url_for('users') }}">
+            {{ form.hidden_tag() }}
+            <div class="form-group">
+                {{ form.username.label(text=_('Nom d\'utilisateur')) }}
+                {{ form.username(class="form-control") }}
+                {% for error in form.username.errors %}
+                    <span style="color: var(--error-color); font-size: 0.9em;">{{ _(error) }}</span>
+                {% endfor %}
+            </div>
+            <div class="form-group">
+                {{ form.password.label(text=_('Mot de passe')) }}
+                {{ form.password(class="form-control") }}
+            </div>
+            <div class="form-group">
+                {{ form.password2.label(text=_('Confirmer le mot de passe')) }}
+                {{ form.password2(class="form-control") }}
+                {% for error in form.password2.errors %}
+                    <span style="color: var(--error-color); font-size: 0.9em;">{{ _(error) }}</span>
+                {% endfor %}
+            </div>
+            <div class="form-group">
+                {{ form.role.label(text=_('Rôle')) }}
+                {{ form.role(class="form-control") }}
+            </div>
+            <div class="form-group">
+                {{ form.submit(class="btn-submit", value=_('Ajouter l\'Utilisateur')) }}
+            </div>
+        </form>
+    </div>
+
+    <!-- Tableau des utilisateurs existants -->
+    <div class="users-table-container">
+        <h2>{{ _('Utilisateurs Existants') }}</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>{{ _('Nom d\'utilisateur') }}</th>
+                    <th>{{ _('Rôle') }}</th>
+                    <th>{{ _('Actions') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>{{ user.id }}</td>
+                    <td>{{ user.username }}</td>
+                    <td>{{ _(user.role) }}</td>
+                    <td>
+                        {% if user.id == current_user.id %}
+                            <span style="color: var(--secondary-text-color);">{{ _('(Utilisateur actuel)') }}</span>
+                        {% else %}
+                            <!-- Bouton pour ouvrir la modale de modification -->
+                            <button type="button" class="btn-action" style="background-color: #36A2EB;" onclick="openEditModal({{ user.id }}, '{{ user.username|escape }}', '{{ user.role }}')">
+                                {{ _('Modifier') }}
+                            </button>
+                            <!-- Formulaire pour la suppression -->
+                            <form action="{{ url_for('delete_user', user_id=user.id) }}" method="POST" style="display:inline; margin-left: 10px;">
+                                <button type="submit" class="btn-delete" onclick="return confirm('{{ _('Êtes-vous sûr de vouloir supprimer cet utilisateur ?') }}')">{{ _('Supprimer') }}</button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Fenêtre Modale pour la Modification (initialement cachée) -->
+<div id="editUserModal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.6);">
+    <div style="background-color: var(--secondary-bg-color); margin: 10% auto; padding: 20px; border: 1px solid var(--border-color); border-radius: 8px; width: 80%; max-width: 500px; position: relative;">
+        <span onclick="closeEditModal()" style="color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer;">&times;</span>
+        <h2>{{ _('Modifier l\'Utilisateur') }}</h2>
+        <form id="editUserForm" method="POST" action="">
+            <!-- Le contenu de ce formulaire est généré par JavaScript -->
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script>
+// JavaScript pour gérer l'ouverture et la fermeture de la modale
+const modal = document.getElementById('editUserModal');
+const editForm = document.getElementById('editUserForm');
+
+function openEditModal(userId, username, userRole) {
+    const actionUrl = `/user/edit/${userId}`;
+    editForm.action = actionUrl;
+
+    const csrfTokens = {{ update_forms_tokens|tojson|safe }};
+    const formPrefix = `form-${userId}`;
+    const csrfToken = csrfTokens[userId];
+
+    // On injecte le HTML du formulaire dans la modale
+    editForm.innerHTML = `
+        <input type="hidden" name="${formPrefix}-csrf_token" value="${csrfToken}">
+        
+        <div class="form-group">
+            <label for="${formPrefix}-username">{{ _("Nom d'utilisateur") }}</label>
+            <input type="text" id="${formPrefix}-username" name="${formPrefix}-username" value="${username}" class="form-control" required>
+        </div>
+
+        <div class="form-group">
+            <label for="${formPrefix}-password">{{ _("Nouveau mot de passe (laisser vide pour ne pas changer)") }}</label>
+            <input type="password" id="${formPrefix}-password" name="${formPrefix}-password" class="form-control">
+        </div>
+
+        <div class="form-group">
+            <label for="${formPrefix}-password2">{{ _("Confirmer le nouveau mot de passe") }}</label>
+            <input type="password" id="${formPrefix}-password2" name="${formPrefix}-password2" class="form-control">
+        </div>
+
+        <div class="form-group">
+            <label for="${formPrefix}-role">{{ _("Rôle") }}</label>
+            <select id="${formPrefix}-role" name="${formPrefix}-role" class="form-control">
+                <option value="Agent" ${userRole === 'Agent' ? 'selected' : ''}>{{ _("Agent") }}</option>
+                <option value="Administrateur" ${userRole === 'Administrateur' ? 'selected' : ''}>{{ _("Administrateur") }}</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <button type="submit" class="btn-submit">{{ _("Mettre à jour l'Utilisateur") }}</button>
+        </div>
+    `;
+    
+    modal.style.display = 'block';
+}
+
+function closeEditModal() {
+    modal.style.display = 'none';
+}
+
+// Fermer la modale si l'utilisateur clique en dehors de la boîte de contenu
+window.onclick = function(event) {
+    if (event.target == modal) {
+        closeEditModal();
+    }
+}
+</script>
+{% endblock %}

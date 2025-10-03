@@ -1,0 +1,59 @@
+<!-- app/templates/manage_badges.html -->
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>{{ _('Gestion des Badges') }}</h1>
+</div>
+
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>{{ _('Numéro de Badge') }}</th>
+                <th>{{ _('Type') }}</th>
+                <th>{{ _('Statut') }}</th>
+                <th>{{ _('Assigné à') }}</th>
+                <th>{{ _('Actions') }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if badges %}
+                {% for badge in badges %}
+                <tr>
+                    <td>{{ badge.number }}</td>
+                    <td>{{ _(badge.type) }}</td>
+                    <td>
+                        {% if badge.status == 'disponible' %}
+                            <span class="status-badge status-available">{{ _('Disponible') }}</span>
+                        {% else %}
+                            <span class="status-badge status-used">{{ _('Utilisé') }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if badge.active_visit %}
+                            {{ badge.active_visit.first_name }} {{ badge.active_visit.last_name }}
+                        {% else %}
+                            ---
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if badge.status == 'utilisé' %}
+                            <form action="{{ url_for('release_badge', badge_id=badge.id) }}" method="POST" onsubmit="return confirm('{{ _('Êtes-vous sûr de vouloir libérer ce badge ? Cette action clôturera aussi la visite associée.') }}');" style="display:inline;">
+                                <button type="submit" class="btn-action btn-release">{{ _('Libérer') }}</button>
+                            </form>
+                        {% else %}
+                            ---
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            {% else %}
+            <tr>
+                <td colspan="5" style="text-align: center;">{{ _('Aucun badge trouvé dans le système.') }}</td>
+            </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

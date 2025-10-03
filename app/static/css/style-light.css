@@ -1,0 +1,25 @@
+/* MINDDEVEL_NOUVEAU/app/static/css/style-light.css */
+
+/*
+Ce fichier ne contient QUE les variables de couleur pour le thème clair.
+Il surcharge les variables définies dans le thème sombre.
+*/
+
+:root {
+    --primary-bg-color: #f7fafc;         /* Fond principal très clair */
+    --secondary-bg-color: #ffffff;       /* Fond secondaire blanc */
+    --primary-text-color: #1a202c;       /* Texte principal très sombre */
+    --secondary-text-color: #4a5568;     /* Texte secondaire gris */
+    --border-color: #e2e8f0;             /* Bordures claires */
+    --primary-accent-color: #e53e3e;     /* Rouge (un peu plus vif) */
+    --link-hover-color: #c53030;         /* Rouge (plus sombre au survol) */
+}
+
+/* Ajustement spécifique pour les graphiques en thème clair */
+.chart-container h3 {
+    color: var(--primary-text-color);
+}
+
+.chart-container {
+    border: 1px solid var(--border-color);
+}

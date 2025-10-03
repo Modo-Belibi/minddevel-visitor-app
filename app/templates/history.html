@@ -1,0 +1,106 @@
+<!-- app/templates/history.html -->
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="history-container">
+    <div class="history-header">
+        <h1>{{ _('Historique des visites') }}</h1>
+    </div>
+
+    <!-- Formulaire de recherche et de filtre -->
+    <div class="search-filters-container">
+        <form method="GET" action="{{ url_for('history') }}">
+            <div class="filter-group">
+                <input type="text" name="search_query" placeholder="{{ _('Rechercher par nom, téléphone...') }}" value="{{ request.args.get('search_query', '') }}">
+            </div>
+            <div class="filter-group">
+                <label for="start_date">{{ _('Du') }} :</label>
+                <input type="date" id="start_date" name="start_date" value="{{ request.args.get('start_date', '') }}">
+            </div>
+            <div class="filter-group">
+                <label for="end_date">{{ _('Au') }} :</label>
+                <input type="date" id="end_date" name="end_date" value="{{ request.args.get('end_date', '') }}">
+            </div>
+            <div class="filter-group">
+                <button type="submit" class="btn-search">{{ _('Filtrer') }}</button>
+                <a href="{{ url_for('history') }}" class="btn-action" style="margin-left: 10px;">{{ _('Réinitialiser') }}</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="table-container">
+        <div class="table-actions">
+            <!-- CORRECTION APPLIQUÉE ICI -->
+            <a href="{{ url_for('export_pdf') }}" class="btn-action">{{ _('Exporter en PDF') }}</a>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>{{ _('Nom du Visiteur') }}</th>
+                    <th>{{ _('Type') }}</th>
+                    <th>{{ _('Badge') }}</th>
+                    <th>{{ _('Service/Département') }}</th>
+                    <th>{{ _('Heure d\'entrée') }}</th>
+                    <th>{{ _('Heure de sortie') }}</th>
+                    <th>{{ _('Téléphone') }}</th>
+                    <th>{{ _('Statut') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if visits %}
+                    {% for visit in visits %}
+                    <tr>
+                        <td>{{ visit.first_name }} {{ visit.last_name }}</td>
+                        <td>{{ _(visit.visitor_type) }}</td>
+                        <td>{{ visit.badge_number or 'N/A' }}</td>
+                        <td>{{ visit.department }}</td>
+                        <td>{{ visit.entry_time.strftime('%d/%m/%Y %H:%M') }}</td>
+                        <td>{{ visit.exit_time.strftime('%d/%m/%Y %H:%M') if visit.exit_time else '---' }}</td>
+                        <td>{{ visit.phone }}</td>
+                        <td>
+                            <span class="status status-exited">{{ _('Sorti') }}</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="8" class="no-data">{{ _('Aucun historique de visite à afficher pour les critères sélectionnés.') }}</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+
+        <!-- Contrôles de pagination -->
+        {% if pagination and pagination.pages > 1 %}
+        <div class="pagination">
+            <!-- Lien vers la page précédente -->
+            {% if pagination.has_prev %}
+                <a href="{{ url_for('history', page=pagination.prev_num, **request.args) }}" class="page-arrow">&laquo;</a>
+            {% else %}
+                <span class="page-arrow disabled">&laquo;</span>
+            {% endif %}
+
+            <!-- Liens vers les numéros de page -->
+            {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+                {% if page_num %}
+                    {% if pagination.page == page_num %}
+                        <a href="#" class="page-num active">{{ page_num }}</a>
+                    {% else %}
+                        <a href="{{ url_for('history', page=page_num, **request.args) }}" class="page-num">{{ page_num }}</a>
+                    {% endif %}
+                {% else %}
+                    <span class="page-dots">...</span>
+                {% endif %}
+            {% endfor %}
+
+            <!-- Lien vers la page suivante -->
+            {% if pagination.has_next %}
+                <a href="{{ url_for('history', page=pagination.next_num, **request.args) }}" class="page-arrow">&raquo;</a>
+            {% else %}
+                <span class="page-arrow disabled">&raquo;</span>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h1>{{ _('Gestion des Badges') }}</h1>
+</div>
+
+<div class="table-container">
+    <table class="styled-table">
+        <thead>
+            <tr>
+                <th>{{ _('Numéro du Badge') }}</th>
+                <th>{{ _('Type') }}</th>
+                <th>{{ _('Statut') }}</th>
+                <th>{{ _('Assigné à') }}</th>
+                <th>{{ _('Actions') }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for badge in badges %}
+            <tr>
+                <td>{{ badge.number }}</td>
+                <td>{{ badge.type }}</td>
+                <td>
+                    <span class="status-badge status-{{ 'in-use' if badge.status == 'utilisé' else 'available' }}">
+                        {{ _(badge.status) }}
+                    </span>
+                </td>
+                <td>
+                    {% if badge.active_visit %}
+                        {{ badge.active_visit.first_name }} {{ badge.active_visit.last_name }}
+                    {% else %}
+                        ---
+                    {% endif %}
+                </td>
+                <td>
+                    {% if badge.status == 'utilisé' %}
+                        <form class="release-badge-form" 
+                              action="{{ url_for('release_badge', badge_id=badge.id) }}" 
+                              method="POST"
+                              data-confirm-message="{{ _('Êtes-vous sûr de vouloir libérer ce badge ? Cette action clôturera également la visite associée.') }}">
+                            <!-- MODIFICATION : Utilisation de la variable csrf_token -->
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <button type="submit" class="btn btn-danger">{{ _('Libérer') }}</button>
+                        </form>
+                    {% else %}
+                        <button class="btn btn-secondary" disabled>{{ _('Libérer') }}</button>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" class="text-center">{{ _('Aucun badge trouvé dans le système.') }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

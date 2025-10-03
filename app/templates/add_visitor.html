@@ -1,0 +1,117 @@
+<!-- app/templates/add_visitor.html -->
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="form-container">
+    <h2>{{ _('Ajouter une visite') }}</h2>
+    <!-- On donne un ID au formulaire pour le cibler en JS -->
+    <form id="add-visit-form" method="POST" action="{{ url_for('add_visitor') }}" novalidate>
+        {{ form.hidden_tag() }}
+        
+        <div class="form-group">
+            {{ form.first_name.label(text=_('Prénom')) }}
+            {{ form.first_name() }}
+            <span class="error-message" id="error-first_name"></span>
+        </div>
+        
+        <div class="form-group">
+            {{ form.last_name.label(text=_('Nom')) }}
+            {{ form.last_name() }}
+            <span class="error-message" id="error-last_name"></span>
+        </div>
+
+        <div class="form-group">
+            {{ form.phone.label(text=_('Téléphone')) }}
+            {{ form.phone() }}
+            <span class="error-message" id="error-phone"></span>
+        </div>
+
+        <div class="form-group">
+            {{ form.id_card_number.label(text=_('Numéro pièce d\'identité')) }}
+            {{ form.id_card_number() }}
+            <span class="error-message" id="error-id_card_number"></span>
+        </div>
+
+        <div class="form-group">
+            {{ form.visitor_type.label(text=_('Type d\'invité')) }}
+            {{ form.visitor_type() }}
+            <span class="error-message" id="error-visitor_type"></span>
+        </div>
+
+        <div class="form-group">
+            {{ form.badge_number.label(text=_('Numéro de badge')) }}
+            {{ form.badge_number(placeholder=_('Sera assigné automatiquement')) }}
+            <!-- Ce span est maintenant utilisé par badge_logic.js pour les erreurs de badge -->
+            <span class="error-message" id="error-badge_number"></span>
+        </div>
+
+        <div class="form-group">
+            {{ form.department.label(text=_('Service ou département rencontré')) }}
+            {{ form.department() }}
+            <span class="error-message" id="error-department"></span>
+        </div>
+
+        <div class="form-group">
+            {{ form.reason.label(text=_('Motif de la visite')) }}
+            {{ form.reason(rows=3) }}
+            <span class="error-message" id="error-reason"></span>
+        </div>
+
+        <div class="form-group">
+            {{ form.submit(class="btn-submit", value=_('Enregistrer la Visite')) }}
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<!-- Ce script gère la récupération dynamique du numéro de badge -->
+<script src="{{ url_for('static', filename='js/badge_logic.js') }}"></script>
+
+<!-- === SCRIPT AJOUTÉ ICI === -->
+<!-- Ce script gère la soumission du formulaire et l'affichage des erreurs -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('add-visit-form');
+
+    form.addEventListener('submit', function(event) {
+        // 1. Empêcher la soumission normale du formulaire pour la gérer en JS
+        event.preventDefault();
+
+        // On nettoie les anciens messages d'erreur avant chaque soumission
+        document.querySelectorAll('.error-message').forEach(el => el.textContent = '');
+
+        // 2. Envoyer les données du formulaire en arrière-plan (AJAX)
+        fetch(form.action, {
+            method: 'POST',
+            body: new FormData(form)
+        })
+        .then(response => response.json())
+        .then(data => {
+            // 3. Traiter la réponse du serveur
+            if (data.success) {
+                // Si c'est un succès, on redirige vers la page indiquée par le serveur
+                window.location.href = data.redirect_url;
+            } else {
+                // Si c'est une erreur, on affiche un toast général...
+                showToast('Veuillez corriger les erreurs dans le formulaire.', 'error');
+                // ...et on affiche les messages d'erreur spécifiques sous chaque champ concerné.
+                if (data.errors) {
+                    for (const field in data.errors) {
+                        const errorElement = document.getElementById(`error-${field}`);
+                        if (errorElement) {
+                            errorElement.textContent = data.errors[field].join(', ');
+                        }
+                    }
+                }
+            }
+        })
+        .catch(error => {
+            console.error('Erreur lors de la soumission du formulaire:', error);
+            showToast('Une erreur de communication est survenue.', 'error');
+        });
+    });
+});
+</script>
+{% endblock %}

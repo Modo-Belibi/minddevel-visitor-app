@@ -1,0 +1,25 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="login-container">
+    <h1>MINDDEVEL</h1>
+    
+    <!-- === CORRECTION APPLIQUÉE ICI pour plus de clarté === -->
+    <form method="POST" action="{{ url_for('login') }}">
+        {{ form.hidden_tag() }}
+        <div class="form-group">
+            {{ form.username.label }}
+            {{ form.username(size=32) }}
+        </div>
+        <div class="form-group">
+            {{ form.password.label }}
+            {{ form.password(size=32) }}
+        </div>
+        <div class="form-group remember-me" style="text-align: left; display: flex; align-items: center;">
+            {{ form.remember_me() }}
+            <label for="remember_me" style="margin-bottom: 0; margin-left: 0.5rem;">{{ form.remember_me.label.text }}</label>
+        </div>
+        <p>{{ form.submit(class='btn-login') }}</p>
+    </form>
+</div>
+{% endblock %}

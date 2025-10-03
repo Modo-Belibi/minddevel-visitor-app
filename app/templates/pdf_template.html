@@ -1,0 +1,61 @@
+<!-- app/templates/pdf_template.html -->
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>{{ _('Historique des Visites') }}</title>
+    <style>
+        body { font-family: sans-serif; font-size: 10pt; }
+        h1 { text-align: center; color: #333; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; font-weight: bold; }
+        .footer { text-align: center; margin-top: 20px; font-size: 8pt; color: #777; }
+    </style>
+</head>
+<body>
+    <h1>{{ _('Historique des Visites') }}</h1>
+    <p>{{ _('Généré le') }}: {{ generation_time }}</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>{{ _('Nom du Visiteur') }}</th>
+                <th>{{ _('Type') }}</th>
+                <!-- === COLONNE AJOUTÉE ICI === -->
+                <th>{{ _('Badge') }}</th>
+                <th>{{ _('Service/Département') }}</th>
+                <th>{{ _('Heure d\'entrée') }}</th>
+                <th>{{ _('Heure de sortie') }}</th>
+                <th>{{ _('Téléphone') }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if visits %}
+                {% for visit in visits %}
+                <tr>
+                    <td>{{ visit.first_name }} {{ visit.last_name }}</td>
+                    <td>{{ _(visit.visitor_type) }}</td>
+                    <!-- === DONNÉE AJOUTÉE ICI === -->
+                    <td>{{ visit.badge_number or 'N/A' }}</td>
+                    <td>{{ visit.department }}</td>
+                    <td>{{ visit.entry_time.strftime('%d/%m/%Y %H:%M') }}</td>
+                    <td>{{ visit.exit_time.strftime('%d/%m/%Y %H:%M') if visit.exit_time else 'N/A' }}</td>
+                    <td>{{ visit.phone }}</td>
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr>
+                    <!-- === MIS À JOUR DE 6 À 7 === -->
+                    <td colspan="7" style="text-align: center;">{{ _('Aucune visite dans l\'historique.') }}</td>
+                </tr>
+            {% endif %}
+        </tbody>
+    </table>
+
+    <div class="footer">
+        &copy; 2025 - {{ _('Ministère de la Décentralisation et du Développement Local') }}
+    </div>
+</body>
+</html>

@@ -1,0 +1,179 @@
+/* app/static/css/custom-styles.css */
+
+/* --- Styles pour les notifications Toast --- */
+#toast-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.toast {
+    padding: 15px 20px;
+    border-radius: 5px;
+    color: #fff;
+    font-family: 'Poppins', sans-serif;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    opacity: 0;
+    transform: translateX(100%);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.toast-success {
+    background-color: #48bb78; /* Vert */
+}
+
+.toast-error {
+    background-color: #f56565; /* Rouge */
+}
+
+.toast-info {
+    background-color: #4299e1; /* Bleu */
+}
+
+/* --- Styles pour la page de gestion des badges --- */
+.status-badge {
+    padding: 5px 10px;
+    border-radius: 15px;
+    color: #fff;
+    font-weight: bold;
+    font-size: 0.9em;
+    text-transform: capitalize;
+}
+
+.status-available {
+    background-color: #28a745; /* Vert */
+}
+
+.status-in-use {
+    background-color: #dc3545; /* Rouge */
+}
+
+/* --- Styles pour la Modale d'Alerte des Visiteurs en Retard --- */
+.alert-modal {
+    display: none; /* Cachée par défaut */
+    position: fixed;
+    z-index: 3000; /* Doit être au-dessus de tout le reste */
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.6); /* Fond noir semi-transparent */
+    animation: fadeIn 0.3s;
+}
+
+.alert-modal-content {
+    background-color: var(--secondary-bg-color);
+    color: var(--primary-text-color);
+    margin: 15% auto;
+    padding: 25px 30px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    width: 90%;
+    max-width: 500px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    animation: slideIn 0.3s;
+}
+
+.alert-modal-content h2 {
+    color: var(--primary-accent-color); /* Utilise la couleur d'accent (rouge) */
+    margin-top: 0;
+}
+
+.alert-modal-close {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    transition: color 0.3s;
+}
+
+.alert-modal-close:hover,
+.alert-modal-close:focus {
+    color: var(--primary-text-color);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+#overdue-visitors-list {
+    list-style-type: none;
+    padding-left: 0;
+}
+
+#overdue-visitors-list li {
+    background-color: var(--primary-bg-color);
+    border: 1px solid var(--border-color);
+    padding: 10px;
+    margin-bottom: 8px;
+    border-radius: 5px;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideIn {
+    from { transform: translateY(-50px); }
+    to { transform: translateY(0); }
+}
+
+/* --- NOUVEAUX STYLES POUR LA PAGE DES VISITEURS EN ATTENTE --- */
+.page-header {
+    margin-bottom: 2rem;
+}
+
+.page-header h1 {
+    margin-bottom: 0.5rem;
+}
+
+.page-header p {
+    color: var(--secondary-text-color);
+    font-style: italic;
+}
+
+.text-center {
+    text-align: center;
+}
+
+.action-column {
+    text-align: center;
+    width: 150px; /* Donne une largeur fixe à la colonne d'action */
+}
+
+.btn-take-charge {
+    background-color: var(--success-color); /* Vert */
+    color: white;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background-color 0.3s;
+}
+
+.btn-take-charge:hover {
+    background-color: #38a169; /* Vert plus foncé */
+}
+
+#pending-visits-tbody tr.new-visitor {
+    animation: highlight-new 2s ease-out;
+}
+
+@keyframes highlight-new {
+    from {
+        background-color: #f6e05e; /* Jaune/Or pour la mise en évidence */
+    }
+    to {
+        background-color: transparent;
+    }
+}
